@@ -1,3 +1,5 @@
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 describe("Nix builtin scope precedence", () => {
   let editor;
 
@@ -10,17 +12,17 @@ describe("Nix builtin scope precedence", () => {
 
   it("preserves builtin captures without adding an ordinary variable scope over them", async () => {
     editor.setText("[ builtins true (map (x: x) [1]) ordinary ]\n");
-    expect(await editor.whenGrammarSettled()).toBe(true);
+    assert.equal(await editor.whenGrammarSettled(), true);
     const scopes = (name) =>
       editor
         .scopeDescriptorForBufferPosition([0, editor.lineTextForBufferRow(0).indexOf(name)])
         .getScopesArray();
     for (const name of ["builtins", "true"]) {
-      expect(scopes(name)).toContain("variable.language.nix");
-      expect(scopes(name)).not.toContain("variable.other.nix");
+      assert.ok(scopes(name).includes("variable.language.nix"));
+      assert.ok(!scopes(name).includes("variable.other.nix"));
     }
-    expect(scopes("map")).toContain("support.function.builtin.nix");
-    expect(scopes("map")).not.toContain("variable.other.nix");
-    expect(scopes("ordinary")).toContain("variable.other.nix");
+    assert.ok(scopes("map").includes("support.function.builtin.nix"));
+    assert.ok(!scopes("map").includes("variable.other.nix"));
+    assert.ok(scopes("ordinary").includes("variable.other.nix"));
   });
 });

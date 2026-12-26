@@ -1,7 +1,8 @@
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 describe("language-nix editing defaults", () => {
   let editor;
   beforeEach(async () => {
-    jasmine.useRealClock();
     await lumine.packages.activatePackage("language-source");
     await lumine.packages.activatePackage("language-nix");
     await lumine.packages.activatePackage("bracket-matcher");
@@ -18,23 +19,23 @@ describe("language-nix editing defaults", () => {
     await editor.whenGrammarSettled();
     await editor.toggleLineCommentsForBufferRows(0, editor.getLastBufferRow());
     await editor.whenGrammarSettled();
-    expect(editor.lineTextForBufferRow(0)).toBe("# { foo-bar = 1; }");
+    assert.equal(editor.lineTextForBufferRow(0), "# { foo-bar = 1; }");
     await editor.toggleLineCommentsForBufferRows(0, editor.getLastBufferRow());
     await editor.whenGrammarSettled();
-    expect(editor.getText()).toBe("{ foo-bar = 1; }");
+    assert.equal(editor.getText(), "{ foo-bar = 1; }");
   });
 
   it("provides real block delimiters to snippet and comment consumers", async () => {
     const delimiters = await editor.getCommentDelimitersForBufferPosition([0, 0]);
-    expect(delimiters.block).toEqual(["/*", "*/"]);
-    expect(delimiters.line).toBe("#");
+    assert.deepEqual(delimiters.block, ["/*", "*/"]);
+    assert.equal(delimiters.line, "#");
   });
 
   it("selects a complete language identifier without including adjacent syntax", () => {
     const index = editor.getText().indexOf("foo-bar");
     editor.setCursorBufferPosition(editor.getBuffer().positionForCharacterIndex(index + 2));
     editor.selectWordsContainingCursors();
-    expect(editor.getSelectedText()).toBe("foo-bar");
+    assert.equal(editor.getSelectedText(), "foo-bar");
   });
   it("keeps explicit user word-boundary overrides", () => {
     const options = { scopeSelector: ".source.nix" };
@@ -43,7 +44,7 @@ describe("language-nix editing defaults", () => {
       const index = editor.getText().indexOf("foo-bar");
       editor.setCursorBufferPosition(editor.getBuffer().positionForCharacterIndex(index + 2));
       editor.selectWordsContainingCursors();
-      expect(editor.getSelectedText()).not.toBe("foo-bar");
+      assert.notEqual(editor.getSelectedText(), "foo-bar");
     } finally {
       lumine.config.unset("editor.nonWordCharacters", options);
     }
@@ -55,14 +56,14 @@ describe("language-nix editing defaults", () => {
     editor.setCursorBufferPosition([0, Infinity]);
     await editor.insertText("'");
     await editor.whenGrammarSettled();
-    expect(editor.getText()).toBe("'");
+    assert.equal(editor.getText(), "'");
   });
   it("still pairs a clear opening parenthesis and honors user quote pairs", async () => {
     editor.setText("");
     await editor.whenGrammarSettled();
     await editor.insertText("(");
     await editor.whenGrammarSettled();
-    expect(editor.getText()).toBe("()");
+    assert.equal(editor.getText(), "()");
     const options = { scopeSelector: ".source.nix" };
     try {
       lumine.config.set("bracket-matcher.autocompleteCharacters", ["''"], options);
@@ -72,7 +73,7 @@ describe("language-nix editing defaults", () => {
       editor.setCursorBufferPosition([0, 0]);
       await editor.insertText("'");
       await editor.whenGrammarSettled();
-      expect(editor.getText()).toBe("''");
+      assert.equal(editor.getText(), "''");
     } finally {
       lumine.config.unset("bracket-matcher.autocompleteCharacters", options);
       lumine.config.unset("bracket-matcher.autocompleteDisabledCharacters", options);

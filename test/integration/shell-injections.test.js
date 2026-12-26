@@ -1,3 +1,5 @@
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 describe("Nix shell literal injections", () => {
   let editor;
   beforeEach(async () => {
@@ -17,28 +19,37 @@ describe("Nix shell literal injections", () => {
   command = pkgs.runCommand "demo" {} ''echo command'';
   app = pkgs.writeShellApplication { name = "demo"; text = ''echo app''; };
 }`);
-    expect(await editor.whenGrammarSettled()).toBe(true);
-    expect(editor.languageMode.tree.rootNode.hasError).toBe(false);
+    assert.equal(await editor.whenGrammarSettled(), true);
+    assert.equal(editor.languageMode.tree.rootNode.hasError, false);
     for (const row of [1, 2, 3, 5, 6, 7]) {
       const col = editor.lineTextForBufferRow(row).indexOf("echo");
-      expect(editor.scopeDescriptorForBufferPosition([row, col]).getScopesArray()).toContain(
-        "source.shell",
+      assert.ok(
+        editor
+          .scopeDescriptorForBufferPosition([row, col])
+          .getScopesArray()
+          .includes("source.shell"),
       );
     }
-    expect(editor.scopeDescriptorForBufferPosition([4, 18]).getScopesArray()).not.toContain(
-      "source.shell",
+    assert.ok(
+      !editor.scopeDescriptorForBufferPosition([4, 18]).getScopesArray().includes("source.shell"),
     );
   });
 
   it("leaves interpolated Nix expressions outside shell content", async () => {
     editor.setText("{ buildPhase = ''echo ${name}''; }");
-    expect(await editor.whenGrammarSettled()).toBe(true);
+    assert.equal(await editor.whenGrammarSettled(), true);
     const line = editor.getText();
-    expect(
-      editor.scopeDescriptorForBufferPosition([0, line.indexOf("echo")]).getScopesArray(),
-    ).toContain("source.shell");
-    expect(
-      editor.scopeDescriptorForBufferPosition([0, line.indexOf("name")]).getScopesArray(),
-    ).not.toContain("source.shell");
+    assert.ok(
+      editor
+        .scopeDescriptorForBufferPosition([0, line.indexOf("echo")])
+        .getScopesArray()
+        .includes("source.shell"),
+    );
+    assert.ok(
+      !editor
+        .scopeDescriptorForBufferPosition([0, line.indexOf("name")])
+        .getScopesArray()
+        .includes("source.shell"),
+    );
   });
 });

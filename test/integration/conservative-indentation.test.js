@@ -1,3 +1,5 @@
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 describe("Conservative nix indentation", () => {
   let editor;
 
@@ -25,8 +27,8 @@ describe("Conservative nix indentation", () => {
       editor.setCursorBufferPosition([row, Infinity]);
       editor.insertText("\n", { autoIndent: true, autoIndentNewline: true });
       await editor.whenGrammarSettled();
-      expect(editor.lineTextForBufferRow(row + 1)).toBe(" ".repeat(columns));
-      expect(editor.getCursorBufferPosition().column).toBe(columns);
+      assert.equal(editor.lineTextForBufferRow(row + 1), " ".repeat(columns));
+      assert.equal(editor.getCursorBufferPosition().column, columns);
     });
   }
 
@@ -36,7 +38,7 @@ describe("Conservative nix indentation", () => {
     editor.setCursorBufferPosition([1, Infinity]);
     editor.insertText("]", { autoIndent: true, autoDecreaseIndent: true });
     await editor.whenGrammarSettled();
-    expect(editor.lineTextForBufferRow(1)).toBe("]");
+    assert.equal(editor.lineTextForBufferRow(1), "]");
   });
 
   it("preserves multiline literal contents during explicit reindent", async () => {
@@ -46,9 +48,9 @@ describe("Conservative nix indentation", () => {
     editor.getBuffer().clearUndoStack();
     editor.autoIndentBufferRows(0, editor.getLastBufferRow() - 1);
     await editor.whenGrammarSettled();
-    expect(editor.getText()).toBe(source);
+    assert.equal(editor.getText(), source);
     editor.autoIndentBufferRows(0, editor.getLastBufferRow() - 1);
-    expect(editor.getText()).toBe(source);
+    assert.equal(editor.getText(), source);
   });
 
   it("does not indent recovered delimiters in unfinished quoted strings", async () => {
@@ -66,7 +68,7 @@ describe("Conservative nix indentation", () => {
       editor.setCursorBufferPosition([0, Infinity]);
       editor.insertText("\n", { autoIndent: true, autoIndentNewline: true });
       await editor.whenGrammarSettled();
-      expect(editor.lineTextForBufferRow(1)).withContext(source).toBe("");
+      assert.equal(editor.lineTextForBufferRow(1), "", source);
     }
   });
 
@@ -76,7 +78,7 @@ describe("Conservative nix indentation", () => {
     editor.setCursorBufferPosition([1, Infinity]);
     editor.insertText("\n", { autoIndent: true, autoIndentNewline: true });
     await editor.whenGrammarSettled();
-    expect(editor.lineTextForBufferRow(2)).toBe("    ");
+    assert.equal(editor.lineTextForBufferRow(2), "    ");
   });
 
   it("still indents real unfinished containers around quotes and interpolation", async () => {
@@ -86,7 +88,7 @@ describe("Conservative nix indentation", () => {
       editor.setCursorBufferPosition([0, Infinity]);
       editor.insertText("\n", { autoIndent: true, autoIndentNewline: true });
       await editor.whenGrammarSettled();
-      expect(editor.lineTextForBufferRow(1)).withContext(source).toBe("    ");
+      assert.equal(editor.lineTextForBufferRow(1), "    ", source);
     }
   });
 });
